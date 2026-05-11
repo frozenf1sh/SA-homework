@@ -58,5 +58,27 @@ services:
       timeout: 5s
       retries: 5
 
+  # ========== API 网关 ==========
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - REQUIREMENT_SERVICE_URL=http://requirement:8001
+      - MATCH_SERVICE_URL=http://match:8002
+      - EVALUATION_SERVICE_URL=http://evaluation:8003
+    depends_on:
+      requirement:
+        condition: service_healthy
+      match:
+        condition: service_healthy
+      evaluation:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   neo4j_data:
