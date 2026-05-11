@@ -47,5 +47,16 @@ services:
       timeout: 5s
       retries: 5
 
+  evaluation:
+    build: ./services/evaluation
+    ports:
+      - "8003:8003"
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8003/health')\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   neo4j_data:

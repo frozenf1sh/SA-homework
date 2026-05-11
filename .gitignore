@@ -22,7 +22,7 @@ env/
 
 # Environment variables (contains API keys)
 .env
-config.py
+/config.py
 
 # OS
 .DS_Store
