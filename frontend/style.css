@@ -1,121 +1,100 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+/* ========== 基础 ========== */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#f0f2f5;color:#333;min-height:100vh}
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    padding: 20px;
-}
+/* ========== Header ========== */
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:32px 20px 20px;text-align:center}
+.header h1{font-size:2rem;margin-bottom:6px}
+.subtitle{font-size:1rem;opacity:.85}
+.status-bar{margin-top:12px;font-size:.8rem;opacity:.9}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.status-dot.green{background:#4caf50}.status-dot.red{background:#f44336}
+.green-text{color:#a5d6a7}.red-text{color:#ef9a9a}
+.status-detail{margin-left:4px}
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-}
+/* ========== Tabs ========== */
+.tabs{display:flex;justify-content:center;gap:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.tab-btn{padding:14px 32px;border:none;background:none;font-size:.95rem;cursor:pointer;color:#666;border-bottom:3px solid transparent;transition:.2s}
+.tab-btn:hover{color:#667eea}
+.tab-btn.active{color:#667eea;border-bottom-color:#667eea;font-weight:600}
 
-header {
-    text-align: center;
-    color: white;
-    padding: 30px 0;
-}
+/* ========== Layout ========== */
+.main-content{max-width:1280px;margin:0 auto;padding:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mt-20{margin-top:20px}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}}
 
-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
-}
+/* ========== Card ========== */
+.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.card h2{font-size:1.15rem;margin-bottom:14px;color:#444;display:flex;align-items:center;gap:8px}
+.placeholder{color:#aaa;text-align:center;padding:60px 0;font-size:.95rem}
 
-.subtitle {
-    font-size: 1.2rem;
-    opacity: 0.9;
-}
+/* ========== Input ========== */
+textarea{width:100%;padding:14px;border:2px solid #e8e8e8;border-radius:8px;font-size:.95rem;resize:vertical;transition:.2s;font-family:inherit}
+textarea:focus{outline:none;border-color:#667eea}
+.btn-primary{display:block;width:100%;padding:12px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;border:none;border-radius:8px;font-size:1rem;cursor:pointer;transition:.2s;margin-top:12px}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(102,126,234,.35)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.example-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.example-btns .label{font-size:.8rem;color:#888}
+.btn-small{padding:4px 10px;border:1px solid #ddd;border-radius:16px;background:#fafafa;font-size:.75rem;cursor:pointer;transition:.2s}
+.btn-small:hover{border-color:#667eea;color:#667eea}
 
-main {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
+/* ========== Tags ========== */
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{display:inline-block;padding:3px 10px;background:#eef1ff;color:#667eea;border-radius:12px;font-size:.8rem}
+.tag-small{font-size:.72rem;padding:2px 8px}
 
-.input-section {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
+/* ========== Table ========== */
+.info-table{width:100%;border-collapse:collapse;margin-top:10px}
+.info-table td{padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:.9rem}
+.info-table td:first-child{color:#888;width:100px}
 
-.input-section h2,
-.result-section h2,
-.architecture-section h2 {
-    font-size: 1.3rem;
-    margin-bottom: 15px;
-    color: #333;
-}
+/* ========== Badge ========== */
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.78rem;font-weight:500}
+.badge-small{background:#e8f5e9;color:#388e3c}.badge-medium{background:#fff3e0;color:#ef6c00}.badge-large{background:#fce4ec;color:#c62828}
+.badge-low{background:#e8f5e9;color:#388e3c}.badge-high{background:#fce4ec;color:#c62828}
+.badge-method{background:#ede7f6;color:#5e35b1}
 
-#requirementInput {
-    width: 100%;
-    height: 200px;
-    padding: 15px;
-    border: 2px solid #e0e0e0;
-    border-radius: 8px;
-    font-size: 1rem;
-    resize: vertical;
-    margin-bottom: 15px;
-}
+/* ========== Detail blocks ========== */
+.detail-block{margin-top:12px}
+.detail-block h4{font-size:.85rem;color:#667eea;margin-bottom:6px}
+.detail-block ul{padding-left:18px;font-size:.85rem;color:#555}
+.detail-block li{margin-bottom:3px}
 
-#requirementInput:focus {
-    outline: none;
-    border-color: #667eea;
-}
+/* ========== Arch cards ========== */
+.arch-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.arch-card{border:2px solid #eee;border-radius:12px;padding:18px;position:relative;transition:.2s}
+.arch-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(102,126,234,.12)}
+.arch-best{border-color:#667eea;background:#fafbff}
+.arch-rank{position:absolute;top:12px;right:14px;width:28px;height:28px;border-radius:50%;background:#667eea;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
+.arch-best .arch-rank{background:#ff9800}
+.arch-card h3{font-size:1rem;margin-bottom:8px}
+.arch-score{display:flex;align-items:center;gap:10px;margin:8px 0}
+.score-bar{flex:1;height:8px;background:#eee;border-radius:4px;overflow:hidden}
+.score-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:4px;transition:.6s}
+.arch-desc{font-size:.85rem;color:#666;margin:6px 0}
 
-#analyzeBtn {
-    width: 100%;
-    padding: 12px 24px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
+/* ========== Evaluation ========== */
+.eval-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.eval-item{background:#f8f9fa;border-radius:10px;padding:16px}
+.eval-item h4{font-size:.85rem;color:#888;margin-bottom:8px}
+.eval-best{background:linear-gradient(135deg,#667eea10,#764ba210);border:1px solid #667eea30}
+.eval-highlight{font-size:1.3rem;font-weight:700;color:#667eea}
+.pros li::marker{color:#4caf50}
+.cons li::marker{color:#f44336}
+.eval-item ul{padding-left:18px;font-size:.85rem}
+.eval-item li{margin-bottom:4px}
 
-#analyzeBtn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-}
+/* ========== Rule trace ========== */
+.rule-trace{margin-top:16px;padding:14px;background:#fffde7;border-radius:8px;border-left:4px solid #ffc107}
+.rule-trace h4{font-size:.85rem;color:#f57f17;margin-bottom:8px}
+.trace-item{font-size:.82rem;color:#555;padding:3px 0;font-family:'Menlo','Consolas',monospace}
 
-.result-section,
-.architecture-section {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
+/* ========== Pipeline ========== */
+.pipeline{display:flex;flex-wrap:wrap;gap:8px}
+.pipeline-step{display:flex;align-items:center;gap:6px;background:#f5f5f5;padding:6px 12px;border-radius:16px;font-size:.78rem;font-family:'Menlo','Consolas',monospace}
+.step-num{width:20px;height:20px;border-radius:50%;background:#667eea;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
 
-.result-container {
-    min-height: 200px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-}
-
-.placeholder {
-    color: #999;
-    text-align: center;
-    padding-top: 80px;
-}
-
-.architecture-section {
-    grid-column: span 2;
-}
-
-@media (max-width: 768px) {
-    main {
-        grid-template-columns: 1fr;
-    }
-    .architecture-section {
-        grid-column: span 1;
-    }
-}
+/* ========== Footer ========== */
+.footer{text-align:center;padding:24px;color:#aaa;font-size:.8rem;margin-top:40px}

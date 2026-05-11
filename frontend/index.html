@@ -3,39 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>软件体系结构智能分析系统</title>
+    <title>软件体系结构智能助手</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>软件体系结构智能分析系统</h1>
-            <p class="subtitle">基于多Agent的架构匹配与评估平台</p>
-        </header>
+<div id="app">
+    <!-- 顶栏 -->
+    <header class="header">
+        <div class="header-inner">
+            <h1>软件体系结构智能助手</h1>
+            <p class="subtitle">基于微服务 + 多 Agent + LLM 的架构风格推荐系统</p>
+            <div class="status-bar" v-if="systemStatus">
+                <span class="status-dot" :class="systemStatus.all_healthy ? 'green' : 'red'"></span>
+                <span>{{ systemStatus.all_healthy ? '所有服务正常' : '部分服务异常' }}</span>
+                <span class="status-detail" v-for="s in systemStatus.services" :key="s.service">
+                    | {{ s.service }}: <span :class="s.status === 'ok' ? 'green-text' : 'red-text'">{{ s.status }}</span>
+                </span>
+            </div>
+        </div>
+    </header>
 
-        <main>
-            <section class="input-section">
-                <h2>需求输入</h2>
-                <textarea id="requirementInput" placeholder="请输入您的软件需求描述..."></textarea>
-                <button id="analyzeBtn">开始分析</button>
-            </section>
+    <!-- 导航标签 -->
+    <nav class="tabs">
+        <button v-for="tab in tabs" :key="tab.id"
+                :class="['tab-btn', { active: currentTab === tab.id }]"
+                @click="currentTab = tab.id">
+            {{ tab.label }}
+        </button>
+    </nav>
 
-            <section class="result-section">
-                <h2>分析结果</h2>
-                <div id="resultContainer" class="result-container">
-                    <p class="placeholder">等待输入需求...</p>
+    <main class="main-content">
+
+        <!-- ===== Tab 1: 需求分析 ===== -->
+        <div v-show="currentTab === 'analyze'" class="tab-panel">
+            <div class="grid-2">
+                <!-- 左: 输入 -->
+                <section class="card">
+                    <h2>需求输入</h2>
+                    <textarea v-model="requirement" placeholder="请描述您的软件系统需求...&#10;&#10;例如：开发一个跨平台的即时通讯系统，要求支持万人同时在线，需要保证消息的实时性和可靠性，后期可能需要快速扩展视频通话功能" rows="8"></textarea>
+                    <div class="example-btns">
+                        <span class="label">快速示例：</span>
+                        <button v-for="ex in examples" :key="ex.label" class="btn-small" @click="requirement = ex.text">{{ ex.label }}</button>
+                    </div>
+                    <button class="btn-primary" @click="analyze" :disabled="loading">
+                        {{ loading ? '分析中...' : '开始分析' }}
+                    </button>
+                </section>
+
+                <!-- 右: 需求分析结果 -->
+                <section class="card">
+                    <h2>需求分析结果</h2>
+                    <div v-if="!result" class="placeholder">等待输入需求...</div>
+                    <div v-else class="analysis-result">
+                        <div class="tag-row">
+                            <span class="tag" v-for="kw in result.analysis.keywords" :key="kw">{{ kw }}</span>
+                        </div>
+                        <table class="info-table">
+                            <tr><td>系统规模</td><td><span class="badge" :class="'badge-' + result.analysis.scale">{{ {small:'小型',medium:'中型',large:'大型'}[result.analysis.scale] || result.analysis.scale }}</span></td></tr>
+                            <tr><td>复杂度</td><td><span class="badge" :class="'badge-' + result.analysis.complexity">{{ {low:'低',medium:'中',high:'高'}[result.analysis.complexity] || result.analysis.complexity }}</span></td></tr>
+                            <tr><td>实时性</td><td>{{ result.analysis.real_time ? '需要' : '不需要' }}</td></tr>
+                            <tr><td>需求类型</td><td>{{ result.analysis.requirement_type || '-' }}</td></tr>
+                            <tr><td>分析方式</td><td><span class="badge badge-method">{{ result.analysis.analysis_method === 'llm' ? 'LLM 语义分析' : '规则匹配' }}</span></td></tr>
+                        </table>
+                        <div v-if="result.analysis.technical_points && result.analysis.technical_points.length" class="detail-block">
+                            <h4>技术要点</h4>
+                            <ul><li v-for="p in result.analysis.technical_points" :key="p">{{ p }}</li></ul>
+                        </div>
+                        <div v-if="result.analysis.functional_points && result.analysis.functional_points.length" class="detail-block">
+                            <h4>功能需求</h4>
+                            <ul><li v-for="p in result.analysis.functional_points" :key="p">{{ p }}</li></ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 架构匹配结果 -->
+            <div v-if="result && result.architectures && result.architectures.length" class="card mt-20">
+                <h2>架构匹配结果</h2>
+                <div class="arch-cards">
+                    <div v-for="(arch, idx) in result.architectures" :key="arch.id" class="arch-card" :class="{ 'arch-best': idx === 0 }">
+                        <div class="arch-rank">#{{ idx + 1 }}</div>
+                        <h3>{{ arch.name }}</h3>
+                        <div class="arch-score">
+                            <div class="score-bar">
+                                <div class="score-fill" :style="{ width: arch.score + '%' }"></div>
+                            </div>
+                            <span>{{ arch.score }}%</span>
+                        </div>
+                        <p class="arch-desc">{{ arch.description }}</p>
+                        <div class="tag-row">
+                            <span class="tag tag-small" v-for="c in arch.characteristics" :key="c">{{ c }}</span>
+                        </div>
+                    </div>
                 </div>
-            </section>
+            </div>
 
-            <section class="architecture-section">
-                <h2>架构匹配</h2>
-                <div id="architectureContainer" class="result-container">
-                    <p class="placeholder">等待分析结果...</p>
+            <!-- 评估报告 -->
+            <div v-if="result && result.evaluation && result.evaluation.status === 'evaluated'" class="card mt-20">
+                <h2>评估报告 <span class="badge badge-method">{{ result.evaluation.evaluation_method }}</span></h2>
+                <div class="eval-grid">
+                    <div class="eval-item eval-best">
+                        <h4>推荐架构</h4>
+                        <p class="eval-highlight">{{ result.evaluation.best_architecture }}</p>
+                        <p>置信度: {{ result.evaluation.confidence }}%</p>
+                    </div>
+                    <div class="eval-item">
+                        <h4>优点</h4>
+                        <ul class="pros"><li v-for="p in result.evaluation.pros" :key="p">{{ p }}</li></ul>
+                    </div>
+                    <div class="eval-item">
+                        <h4>缺点</h4>
+                        <ul class="cons"><li v-for="c in result.evaluation.cons" :key="c">{{ c }}</li></ul>
+                    </div>
+                    <div class="eval-item">
+                        <h4>建议</h4>
+                        <ul><li v-for="r in result.evaluation.recommendations" :key="r">{{ r }}</li></ul>
+                    </div>
                 </div>
-            </section>
-        </main>
-    </div>
+                <!-- 规则引擎调整记录 -->
+                <div v-if="result.evaluation.rule_adjustments && result.evaluation.rule_adjustments.length" class="rule-trace">
+                    <h4>决策溯源（规则引擎调整）</h4>
+                    <div v-for="adj in result.evaluation.rule_adjustments" :key="adj" class="trace-item">{{ adj }}</div>
+                </div>
+            </div>
 
-    <script src="app.js"></script>
+            <!-- Pipeline -->
+            <div v-if="result && result.pipeline && result.pipeline.length" class="card mt-20">
+                <h2>处理流水线</h2>
+                <div class="pipeline">
+                    <div v-for="(step, i) in result.pipeline" :key="i" class="pipeline-step">
+                        <span class="step-num">{{ i + 1 }}</span>
+                        <span>{{ step }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 2: 可视化 ===== -->
+        <div v-show="currentTab === 'visual'" class="tab-panel">
+            <div v-if="!result" class="card"><div class="placeholder">请先在"需求分析"页完成分析</div></div>
+            <div v-else>
+                <div class="grid-2">
+                    <!-- 匹配度柱状图 -->
+                    <section class="card">
+                        <h2>架构匹配度对比</h2>
+                        <div ref="barChart" style="height:400px;"></div>
+                    </section>
+                    <!-- 雷达图 -->
+                    <section class="card">
+                        <h2>架构多维评估雷达图</h2>
+                        <div ref="radarChart" style="height:400px;"></div>
+                    </section>
+                </div>
+                <!-- 对比矩阵热力图 -->
+                <section class="card mt-20" v-if="result.comparison">
+                    <h2>架构对比矩阵</h2>
+                    <div ref="heatmapChart" style="height:400px;"></div>
+                </section>
+                <!-- 架构拓扑关系图 -->
+                <section class="card mt-20">
+                    <h2>架构拓扑关系图</h2>
+                    <div ref="graphChart" style="height:500px;"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ===== Tab 3: 知识图谱 ===== -->
+        <div v-show="currentTab === 'knowledge'" class="tab-panel">
+            <section class="card">
+                <h2>知识图谱浏览器</h2>
+                <button class="btn-primary btn-small" @click="loadKnowledgeGraph" :disabled="kgLoading">
+                    {{ kgLoading ? '加载中...' : '加载知识图谱' }}
+                </button>
+                <div ref="kgChart" style="height:600px; margin-top: 16px;"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <p>软件体系结构大作业 — 基于大模型的架构风格智能助手 | 微服务 + Neo4j + LLM + 规则引擎</p>
+    </footer>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>

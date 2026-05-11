@@ -19,14 +19,17 @@ class MatchAgent:
     def match(self, features: RequirementFeatures) -> list[ArchitectureResult]:
         features_dict = features.model_dump()
 
-        # 优先用关键词从图中检索
-        if features.keywords and neo4j_client.is_connected:
-            architectures = neo4j_client.search_by_keywords(features.keywords)
-        elif neo4j_client.is_connected:
-            architectures = neo4j_client.get_all_architectures()
-        else:
+        # 优先用关键词从图中检索，无结果则 fallback 到全量
+        architectures = []
+        if not neo4j_client.is_connected:
             logger.warning("Neo4j not connected, returning empty results")
             return []
+
+        if features.keywords:
+            architectures = neo4j_client.search_by_keywords(features.keywords)
+
+        if not architectures:
+            architectures = neo4j_client.get_all_architectures()
 
         results = []
         for arch in architectures:

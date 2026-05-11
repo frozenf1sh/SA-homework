@@ -80,5 +80,15 @@ services:
       timeout: 5s
       retries: 5
 
+  # ========== 前端 ==========
+  frontend:
+    build:
+      context: .
+      dockerfile: services/frontend/Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
+
 volumes:
   neo4j_data:
