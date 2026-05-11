@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>软件体系结构智能分析系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>软件体系结构智能分析系统</h1>
+            <p class="subtitle">基于多Agent的架构匹配与评估平台</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <h2>需求输入</h2>
+                <textarea id="requirementInput" placeholder="请输入您的软件需求描述..."></textarea>
+                <button id="analyzeBtn">开始分析</button>
+            </section>
+
+            <section class="result-section">
+                <h2>分析结果</h2>
+                <div id="resultContainer" class="result-container">
+                    <p class="placeholder">等待输入需求...</p>
+                </div>
+            </section>
+
+            <section class="architecture-section">
+                <h2>架构匹配</h2>
+                <div id="architectureContainer" class="result-container">
+                    <p class="placeholder">等待分析结果...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
